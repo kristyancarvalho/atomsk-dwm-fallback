@@ -1,6 +1,6 @@
 pkgname=hyprism-dwm
 pkgver=0.1.0
-pkgrel=2
+pkgrel=3
 pkgdesc="dwm X11 fallback session that follows the Hyprism wallpaper"
 url="https://github.com/kristyancarvalho/hyprism-dwm"
 arch=('x86_64')
@@ -9,7 +9,7 @@ depends=(
   libx11 libxinerama libxft freetype2
   xorg-server xorg-xsetroot xorg-xrdb xorg-xinput xorg-xset xorg-setxkbmap xorg-xrandr
   python python-pillow jq matugen inotify-tools imagemagick
-  feh picom rofi rofi-emoji dunst libnotify i3lock xss-lock
+  feh picom rofi rofi-emoji dunst libnotify i3lock-color xss-lock
   maim xclip xcolor redshift clipmenu kitty polkit-kde-agent
   ttf-jetbrains-mono-nerd brightnessctl wireplumber playerctl networkmanager
 )

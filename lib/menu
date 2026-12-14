@@ -4,13 +4,52 @@ source "${HYPRISM_DWM_LIB:-/usr/lib/hyprism-dwm}/common.sh"
 
 theme="$cache/rofi.rasi"
 
+color() {
+  local value
+  value=$(theme_value "$1")
+  value=${value:-$2}
+  printf '%s%s\n' "${value#\#}" "${3-ff}"
+}
+
 lock() {
-  local -a image=()
-  local color
-  color=$(theme_value background)
-  color=${color:-#091015}
+  local -a options=(-n -e -f) image=()
   [[ -s $cache/lock.png ]] && image=(-i "$cache/lock.png")
-  exec i3lock -n -e -f -c "${color#\#}" "${image[@]}"
+  [[ $(i3lock --version 2>&1) == *.c.* ]] ||
+    exec i3lock "${options[@]}" -c "$(color background '#091015' '')" "${image[@]}"
+
+  local background surface foreground subtle border accent error
+  local font='JetBrainsMono Nerd Font' center='x+w/2' middle='y+h/2'
+  background=$(color background '#091015')
+  surface=$(color surfaceContainer '#202b33' e6)
+  foreground=$(color foreground '#e0e8ee')
+  subtle=$(color foreground '#e0e8ee' b3)
+  border=$(color inactiveBorder '#304653')
+  accent=$(color accent '#3ba7d9')
+  error=$(color error '#e4777f')
+  ((${#image[@]})) && image+=(-F)
+
+  options+=(
+    --color="$background" --indicator --force-clock --pass-media-keys --pass-volume-keys
+    --time-str='%H:%M' --time-pos="$center:$middle-90" --time-size=112
+    --time-color="$foreground" --time-font="$font:style=Bold"
+    --date-str='%A, %d/%m' --date-pos="$center:$middle-40" --date-size=20
+    --date-color="$subtle" --date-font="$font"
+    --ind-pos="$center:$middle+80" --radius=46 --ring-width=4
+    --greeter-text='󰌾' --greeter-pos="ix:iy+12" --greeter-size=34
+    --greeter-color="$accent" --greeter-font="$font"
+    --inside-color="$surface" --ring-color="$border"
+    --insidever-color="$surface" --ringver-color="$accent"
+    --insidewrong-color="$surface" --ringwrong-color="$error"
+    --line-uses-inside --separator-color=00000000
+    --keyhl-color="$accent" --bshl-color="$error"
+    --verif-text='Autenticando…' --verif-pos="ix:iy+r+40" --verif-size=16
+    --verif-color="$subtle" --verif-font="$font"
+    --wrong-text='Senha incorreta' --wrong-pos="ix:iy+r+40" --wrong-size=16
+    --wrong-color="$error" --wrong-font="$font"
+    --modif-pos="ix:iy+r+66" --modif-size=14 --modif-color="$error"
+    --noinput-text='' --lock-text='' --lockfailed-text='Falha ao bloquear'
+  )
+  exec i3lock "${options[@]}" "${image[@]}"
 }
 
 power() {

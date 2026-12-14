@@ -3,12 +3,13 @@ set -uo pipefail
 source "${HYPRISM_DWM_LIB:-/usr/lib/hyprism-dwm}/common.sh"
 
 lock_image() {
-  local image=$1 size candidate
+  local image=$1 size candidate tint
   size=$(xrandr 2>/dev/null | awk '/\*/ {print $1; exit}')
   [[ -n $size ]] || return 0
+  tint=$(theme_value background)
   candidate=$(mktemp "$cache/.lock.XXXXXX")
   if nice -n 19 magick -define jpeg:size=960x540 "${image}[0]" -thumbnail '480x270^' -gravity center -extent 480x270 \
-    -blur 0x3 -resize "${size}^" -extent "$size" -fill black -colorize 45% "png:$candidate"; then
+    -blur 0x3 -resize "${size}^" -extent "$size" -fill "${tint:-#091015}" -colorize 65% "png:$candidate"; then
     mv -f "$candidate" "$cache/lock.png"
   else
     rm -f "$candidate"
