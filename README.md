@@ -1,3 +1,64 @@
 # hyprism-dwm
 
-A dwm X11 fallback session for a Hyprism desktop.
+A dwm 6.8 X11 fallback session for a [Hyprism](https://github.com/kristyancarvalho/hyprism) desktop. It installs as one pacman package, adds one SDDM session and follows the current wallpaper live.
+
+## Install
+
+```bash
+makepkg -sf
+sudo pacman -U hyprism-dwm-*.pkg.tar.zst
+```
+
+Pick **dwm (fallback)** in the SDDM session menu. SDDM remembers the last session, so select Hyprland again when going back.
+
+Remove with `sudo pacman -R hyprism-dwm`.
+
+## Isolation
+
+- Nothing is written to `~/.config`, to the Hyprism tree or to SDDM configuration.
+- Session state lives in `~/.cache/hyprism-dwm/`. The log is `session.log` there.
+- The wallpaper is shared: the picker calls `hyprism-wallpaper`, so both sessions show the same image.
+
+## Colors
+
+The palette is always extracted from the wallpaper with Hyprism's own extraction functions, even when Hyprism is using a fixed preset. The preset is left untouched. Light and dark mode follow Hyprism. Without Hyprism or Matugen the session starts with a static palette.
+
+`lib/watch` reapplies the wallpaper, Xresources and dunst colors whenever Hyprism changes them, and signals dwm without restarting it.
+
+## Keys
+
+`Super` is the modifier.
+
+| Keys | Action |
+| --- | --- |
+| `Super+Return` / `E` / `B` | Terminal, file manager, browser |
+| `Super+R` | Launcher |
+| `Super+K` / `Super+Alt+K` | Pick or randomize wallpaper |
+| `Super+W` / `V` / `F` | Close, float, toggle bar |
+| `Super+1..0` / `Super+Shift+1..0` | View or move to tag |
+| `Super+S` / `Super+Shift+U` | Toggle or move to the scratch tag |
+| `Super+Arrows` / `Super+Tab` | Focus |
+| `Super+Ctrl+Arrows` | Move window in the stack |
+| `Super+Shift+Return`, `Super+I` / `D` | Promote to master, more or fewer masters |
+| `Super+,` / `.` (add `Shift` to move) | Other monitor |
+| `Super+Alt+Left/Right`, `Super+-` / `=` | Master width |
+| `Super+Ctrl+-` / `=` | Gaps |
+| `Super+Shift+Space` | Tile or monocle |
+| `Super+L` / `M` / `Shift+L` | Lock, quit, power menu |
+| `Super+Shift+E` | Reload theme |
+| `Super+Shift+V` / `N`, `Ctrl+.` | Clipboard, network, emoji |
+| `Super+Shift+S` / `F`, `Super+Ctrl+P` | Screenshot region or screen, color picker |
+| `Super+Ctrl+S` | Night mode |
+
+Not available here: pseudotile, screen recording, power saver toggle, touchpad gestures and vertical resize.
+
+## Test without leaving Hyprland
+
+```bash
+makepkg -sf
+tests/nested
+```
+
+## License
+
+MIT. dwm keeps its own license.
