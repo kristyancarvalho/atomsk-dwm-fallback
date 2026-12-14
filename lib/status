@@ -1,0 +1,70 @@
+#!/usr/bin/env bash
+set -uo pipefail
+
+normal=$'\001'
+accent=$'\002'
+urgent=$'\003'
+previous_total=0
+previous_idle=0
+sleeper=
+
+trap 'kill "$sleeper" 2>/dev/null' USR1
+trap 'kill "$sleeper" 2>/dev/null; exit 0' TERM INT HUP
+
+block() {
+  status+="${accent}$(printf "\\U$1") ${normal}$2   "
+}
+
+while true; do
+  status=
+
+  read -r _ user nice system idle iowait irq softirq steal _ </proc/stat
+  total=$((user + nice + system + idle + iowait + irq + softirq + steal))
+  idle_total=$((idle + iowait))
+  cpu=0
+  ((total > previous_total)) && cpu=$((100 * (total - previous_total - idle_total + previous_idle) / (total - previous_total)))
+  previous_total=$total
+  previous_idle=$idle_total
+  block 000f0ee0 "$cpu%"
+
+  block 000f035b "$(awk '/MemTotal:/ {t=$2} /MemAvailable:/ {a=$2} END {printf "%.1fG", (t - a) / 1048576}' /proc/meminfo)"
+
+  volume=$(wpctl get-volume @DEFAULT_AUDIO_SINK@ 2>/dev/null)
+  if [[ $volume == *MUTED* ]]; then
+    block 000f0581 "mudo"
+  elif [[ -n $volume ]]; then
+    block 000f057e "$(awk '{printf "%d%%", $2 * 100 + 0.5}' <<<"$volume")"
+  fi
+
+  brightness=$(brightnessctl -c backlight -m 2>/dev/null | awk -F, 'NR == 1 {print $4}')
+  [[ -n $brightness ]] && block 000f00e0 "$brightness"
+
+  network=$(nmcli -t -f TYPE,STATE,CONNECTION device 2>/dev/null | awk -F: '$2 == "connected" && ($1 == "ethernet" || $1 == "wifi") {print $1 ":" $3; exit}')
+  case $network in
+    wifi:*) block 000f05a9 "${network#wifi:}" ;;
+    ethernet:*) block 000f0200 "cabo" ;;
+    *) block 000f05aa "offline" ;;
+  esac
+
+  for device in /sys/class/power_supply/BAT*; do
+    [[ -r $device/capacity ]] || continue
+    capacity=$(<"$device/capacity")
+    state=$(cat "$device/status" 2>/dev/null)
+    if [[ $state == Charging ]]; then
+      block 000f0084 "$capacity%"
+    elif ((capacity <= 15)); then
+      status+="${urgent} $(printf '\U000f0083') $capacity% ${normal}   "
+    else
+      block 000f0079 "$capacity%"
+    fi
+    break
+  done
+
+  block 000f00ed "$(date '+%a %d/%m')"
+  status+="${accent}$(printf '\U000f0954') ${normal}$(date '+%H:%M')"
+
+  xsetroot -name "$status" || exit 0
+  sleep 2 &
+  sleeper=$!
+  wait "$sleeper"
+done

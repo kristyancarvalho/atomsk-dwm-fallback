@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+set -euo pipefail
+source "${HYPRISM_DWM_LIB:-/usr/lib/hyprism-dwm}/common.sh"
+
+shot() {
+  local directory file
+  local -a region=()
+  directory=$(config_path '.paths.screenshots' "$HOME/Imagens/Capturas de tela")
+  mkdir -p "$directory"
+  file="$directory/$(date +%Y%m%d-%H%M%S).png"
+  [[ $1 == region ]] && region=(-s)
+  maim -u "${region[@]}" "$file" || return 0
+  xclip -selection clipboard -t image/png -i "$file"
+  notify-send -i "$file" "Captura de tela" "$(basename "$file")"
+}
+
+color() {
+  local value
+  value=$(xcolor) || return 0
+  printf '%s' "$value" | xclip -selection clipboard
+  notify-send "Cor copiada" "$value"
+}
+
+night() {
+  local state="$runtime/hyprism-dwm-night"
+  if [[ -e $state ]]; then
+    redshift -x >/dev/null
+    rm -f "$state"
+    notify-send "Modo noturno" "desligado"
+  else
+    redshift -P -O 3800 >/dev/null
+    touch "$state"
+    notify-send "Modo noturno" "ligado"
+  fi
+}
+
+case ${1:?usage: tools shot|color|night} in
+  shot) shot "${2:-region}" ;;
+  color) color ;;
+  night) night ;;
+  *) exit 2 ;;
+esac

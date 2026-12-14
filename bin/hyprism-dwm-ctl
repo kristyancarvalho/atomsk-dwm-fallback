@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+export HYPRISM_DWM_LIB="${HYPRISM_DWM_LIB:-/usr/lib/hyprism-dwm}"
+command=${1:?usage: hyprism-dwm-ctl COMMAND [ARGS]}
+shift
+
+case $command in
+  theme|status|wallpaper) exec "$HYPRISM_DWM_LIB/$command" "$@" ;;
+  launcher|power|clipboard|network|emoji|lock) exec "$HYPRISM_DWM_LIB/menu" "$command" ;;
+  volume|brightness) exec "$HYPRISM_DWM_LIB/osd" "$command" "$@" ;;
+  shot|color|night) exec "$HYPRISM_DWM_LIB/tools" "$command" "$@" ;;
+  reload) exec "$HYPRISM_DWM_LIB/watch" --once ;;
+  *) printf 'Unknown command: %s\n' "$command" >&2; exit 2 ;;
+esac

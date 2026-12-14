@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+root="$(cd -- "$(dirname -- "$(readlink -f "$0")")/.." && pwd)"
+work=${1:-$(mktemp -d)}
+number=${HYPRISM_DWM_TEST_DISPLAY:-9}
+[[ -x $root/pkg/hyprism-dwm/usr/bin/hyprism-dwm ]] || { printf 'Build first with makepkg -f\n' >&2; exit 1; }
+
+mkdir -p "$work/hyprism/state" "$work/hyprism/theme" "$work/cache" "$work/bin"
+ln -sf "$root/bin/hyprism-dwm-ctl" "$work/bin/hyprism-dwm-ctl"
+[[ -s $work/hyprism/state/current-wallpaper ]] ||
+  cp "${XDG_CACHE_HOME:-$HOME/.cache}/hyprism/state/current-wallpaper" "$work/hyprism/state/current-wallpaper"
+
+Xephyr ":$number" -screen 1280x720 -ac -br -noreset &
+server=$!
+trap 'kill "$server" 2>/dev/null || true' EXIT
+sleep 1
+
+env -u WAYLAND_DISPLAY DISPLAY=":$number" PATH="$work/bin:$PATH" \
+  HYPRISM_DWM_NESTED=1 \
+  HYPRISM_DWM_LIB="$root/lib" HYPRISM_DWM_SHARE="$root/share" \
+  HYPRISM_DWM_BIN="$root/pkg/hyprism-dwm/usr/bin/hyprism-dwm" \
+  HYPRISM_DWM_CACHE="$work/cache" HYPRISM_CACHE_DIR="$work/hyprism" \
+  "$root/bin/hyprism-dwm-session"
