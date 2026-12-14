@@ -1,5 +1,6 @@
 [global]
 font = JetBrainsMono Nerd Font 10.5
+follow = mouse
 origin = top-right
 offset = (10, 34)
 width = 360

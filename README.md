@@ -28,9 +28,13 @@ The palette is always extracted from the wallpaper with Hyprism's own extraction
 
 `lib/watch` reapplies the wallpaper, Xresources and dunst colors whenever Hyprism changes them, and signals dwm without restarting it.
 
+## Display and notifications
+
+The screen never blanks or powers off on its own. Notifications appear on the monitor under the pointer.
+
 ## Lock screen
 
-The dwm lock screen shows a clock, the date and an unlock ring on every monitor, using the wallpaper palette over a blurred copy of the wallpaper. It uses its own cached image and leaves the Hyprland lock screen untouched. If only the plain `i3lock` is available, the session still locks, showing the image without the clock and the themed ring.
+The dwm lock screen shows a clock, the date and an unlock ring over a blurred copy of the wallpaper, using the wallpaper palette. The background covers every monitor. The clock and the ring appear on the external monitor, or on the built-in one when no external monitor is connected. It uses its own cached image and leaves the Hyprland lock screen untouched. If only the plain `i3lock` is available, the session still locks, showing the image without the clock and the themed ring.
 
 ## Keys
 

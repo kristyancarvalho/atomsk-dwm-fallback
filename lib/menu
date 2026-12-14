@@ -29,7 +29,7 @@ lock() {
   ((${#image[@]})) && image+=(-F)
 
   options+=(
-    --color="$background" --indicator --force-clock --pass-media-keys --pass-volume-keys
+    --color="$background" --indicator --force-clock --pass-media-keys --pass-volume-keys --screen="$(preferred_screen)"
     --time-str='%H:%M' --time-pos="$center:$middle-90" --time-size=112
     --time-color="$foreground" --time-font="$font:style=Bold"
     --date-str='%A, %d/%m' --date-pos="$center:$middle-40" --date-size=20

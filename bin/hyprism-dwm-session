@@ -76,7 +76,7 @@ image=$(current_wallpaper)
 if [[ $nested != 1 ]]; then
   keyboards
   touchpads
-  xset s off
+  xset s off -dpms
   start dunst -conf "$cache/dunstrc"
   start /usr/lib/polkit-kde-authentication-agent-1
   start clipmenud
