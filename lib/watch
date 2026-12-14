@@ -1,0 +1,68 @@
+#!/usr/bin/env bash
+set -uo pipefail
+source "${HYPRISM_DWM_LIB:-/usr/lib/hyprism-dwm}/common.sh"
+
+lock_image() {
+  local image=$1 size candidate
+  size=$(xrandr 2>/dev/null | awk '/\*/ {print $1; exit}')
+  [[ -n $size ]] || return 0
+  candidate=$(mktemp "$cache/.lock.XXXXXX")
+  if nice -n 19 magick -define jpeg:size=960x540 "${image}[0]" -thumbnail '480x270^' -gravity center -extent 480x270 \
+    -blur 0x3 -resize "${size}^" -extent "$size" -fill black -colorize 45% "png:$candidate"; then
+    mv -f "$candidate" "$cache/lock.png"
+  else
+    rm -f "$candidate"
+  fi
+}
+
+apply() {
+  local image
+  mkdir -p "$cache"
+  exec 9>"$cache/apply.lock"
+  flock 9
+  image=$(current_wallpaper)
+  if [[ -n $image ]]; then
+    feh --no-fehbg --bg-fill "$image" || true
+    "$lib/theme" "$image"
+  else
+    "$lib/theme"
+    xsetroot -solid "$(theme_value background)"
+  fi
+  xrdb -merge "$cache/colors.Xresources"
+  signal_dwm USR1
+  refresh_status
+  [[ ${HYPRISM_DWM_NESTED:-0} == 1 ]] || dunstctl reload "$cache/dunstrc" >/dev/null 2>&1 || true
+  if [[ -n $image ]]; then
+    lock_image "$image" 9>&- &
+  else
+    rm -f "$cache/lock.png"
+  fi
+  exec 9>&-
+}
+
+if [[ ${1:-} == --once ]]; then
+  apply
+  exit
+fi
+
+mkdir -p "$cache"
+directories=("$cache")
+for directory in "$hypr_cache/state" "$hypr_cache/theme"; do
+  [[ -d $directory ]] && directories+=("$directory")
+done
+
+exec 3< <(exec inotifywait -m -q -e close_write -e moved_to --format '%w%f' "${directories[@]}")
+watcher=$!
+trap 'kill "$watcher" 2>/dev/null' EXIT
+trap 'exit 0' TERM INT HUP
+
+apply
+
+while read -r changed <&3; do
+  case $changed in
+    "$hypr_cache/state/current-wallpaper"|"$hypr_cache/theme/theme.json"|"$cache/wallpaper")
+      while read -r -t 0.3 _ <&3; do :; done
+      apply
+      ;;
+  esac
+done

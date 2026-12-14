@@ -1,0 +1,32 @@
+[global]
+font = JetBrainsMono Nerd Font 10.5
+origin = top-right
+offset = (10, 34)
+width = 360
+corner_radius = 10
+frame_width = 2
+padding = 12
+horizontal_padding = 14
+progress_bar = true
+progress_bar_height = 8
+progress_bar_frame_width = 0
+progress_bar_corner_radius = 4
+highlight = "$accent"
+
+[urgency_low]
+background = "$background"
+foreground = "$mutedForeground"
+frame_color = "$inactiveBorder"
+timeout = 4
+
+[urgency_normal]
+background = "$background"
+foreground = "$foreground"
+frame_color = "$accent"
+timeout = 6
+
+[urgency_critical]
+background = "$background"
+foreground = "$foreground"
+frame_color = "$error"
+timeout = 0
