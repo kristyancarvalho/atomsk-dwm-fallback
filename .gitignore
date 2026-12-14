@@ -1,0 +1,6 @@
+/pkg/
+/src/
+/*.tar.gz
+/*.pkg.tar.*
+/*.log
+__pycache__/
