@@ -21,7 +21,7 @@ static const char *colors[][3] = {
 	[SchemeAcc] = { accfg, accbg, normborder },
 };
 
-static int gappih = 4, gappiv = 4, gappoh = 10, gappov = 10;
+static int gappih = 2, gappiv = 2, gappoh = 4, gappov = 4;
 static const int smartgaps = 0;
 static const unsigned int tagwidth = 34;
 static const char *tags[] = { "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "\U000F0328" };

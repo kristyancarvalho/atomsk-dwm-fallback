@@ -3,14 +3,14 @@ font = JetBrainsMono Nerd Font 10.5
 origin = top-right
 offset = (10, 34)
 width = 360
-corner_radius = 10
+corner_radius = 0
 frame_width = 2
 padding = 12
 horizontal_padding = 14
 progress_bar = true
 progress_bar_height = 8
 progress_bar_frame_width = 0
-progress_bar_corner_radius = 4
+progress_bar_corner_radius = 0
 highlight = "$accent"
 
 [urgency_low]
