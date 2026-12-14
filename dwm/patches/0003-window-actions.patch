@@ -1,0 +1,107 @@
+diff --git a/dwm.c b/dwm.c
+index c95f8e9..a008ed6 100644
+--- a/dwm.c
++++ b/dwm.c
+@@ -187,6 +187,9 @@ static void loadxrdb(void);
+ static void reloadtheme(void);
+ static void maprequest(XEvent *e);
+ static void monocle(Monitor *m);
++static void movestack(const Arg *arg);
++static void togglelayout(const Arg *arg);
++static void viewadj(const Arg *arg);
+ static void motionnotify(XEvent *e);
+ static void movemouse(const Arg *arg);
+ static Client *nexttiled(Client *c);
+@@ -1259,6 +1262,48 @@ motionnotify(XEvent *e)
+ 	mon = m;
+ }
+ 
++void
++movestack(const Arg *arg)
++{
++	Client *c = NULL, *p = NULL, *pc = NULL, *i;
++
++	if (!selmon->sel || selmon->sel->isfloating)
++		return;
++	if (arg->i > 0) {
++		for (c = selmon->sel->next; c && (!ISVISIBLE(c) || c->isfloating); c = c->next);
++		if (!c)
++			for (c = selmon->clients; c && (!ISVISIBLE(c) || c->isfloating); c = c->next);
++	} else {
++		for (i = selmon->clients; i != selmon->sel; i = i->next)
++			if (ISVISIBLE(i) && !i->isfloating)
++				c = i;
++		if (!c)
++			for (; i; i = i->next)
++				if (ISVISIBLE(i) && !i->isfloating)
++					c = i;
++	}
++	if (!c || c == selmon->sel)
++		return;
++	for (i = selmon->clients; i && (!p || !pc); i = i->next) {
++		if (i->next == selmon->sel)
++			p = i;
++		if (i->next == c)
++			pc = i;
++	}
++	i = selmon->sel->next == c ? selmon->sel : selmon->sel->next;
++	selmon->sel->next = c->next == selmon->sel ? c : c->next;
++	c->next = i;
++	if (p && p != c)
++		p->next = c;
++	if (pc && pc != selmon->sel)
++		pc->next = selmon->sel;
++	if (selmon->sel == selmon->clients)
++		selmon->clients = c;
++	else if (c == selmon->clients)
++		selmon->clients = selmon->sel;
++	arrange(selmon);
++}
++
+ void
+ movemouse(const Arg *arg)
+ {
+@@ -1878,6 +1923,14 @@ togglebar(const Arg *arg)
+ 	arrange(selmon);
+ }
+ 
++void
++togglelayout(const Arg *arg)
++{
++	const Arg next = { .v = selmon->lt[selmon->sellt]->arrange == monocle ? &layouts[0] : &layouts[2] };
++
++	setlayout(&next);
++}
++
+ void
+ togglefloating(const Arg *arg)
+ {
+@@ -2219,6 +2272,28 @@ view(const Arg *arg)
+ 	arrange(selmon);
+ }
+ 
++void
++viewadj(const Arg *arg)
++{
++	const unsigned int count = LENGTH(tags) - 1;
++	unsigned int current = 0, occ = 0, step, target;
++	Client *c;
++	Arg next;
++
++	for (c = selmon->clients; c; c = c->next)
++		occ |= c->tags;
++	while (current < count - 1 && !(selmon->tagset[selmon->seltags] & 1 << current))
++		current++;
++	for (step = 1; step < count; step++) {
++		target = (current + count + arg->i * (int)step) % count;
++		if (occ & 1 << target) {
++			next.ui = 1 << target;
++			view(&next);
++			return;
++		}
++	}
++}
++
+ Client *
+ wintoclient(Window w)
+ {
