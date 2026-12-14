@@ -1,0 +1,55 @@
+configuration {
+    show-icons: true;
+    drun-display-format: "{name}";
+}
+
+* {
+    font: "JetBrainsMono Nerd Font 11";
+    background-color: transparent;
+    text-color: @fg;
+}
+
+window {
+    width: 640px;
+    padding: 14px;
+    border: 2px;
+    border-color: @border;
+    background-color: @bg;
+}
+
+inputbar {
+    padding: 10px 12px;
+    spacing: 10px;
+    background-color: @surface;
+    children: [ prompt, entry ];
+}
+
+prompt {
+    text-color: @accent;
+}
+
+listview {
+    lines: 8;
+    spacing: 4px;
+    margin: 10px 0px 0px 0px;
+    fixed-height: false;
+}
+
+element {
+    padding: 8px 10px;
+    spacing: 10px;
+}
+
+element selected {
+    background-color: @surface;
+    text-color: @accent;
+}
+
+element-icon {
+    size: 28px;
+}
+
+element-text {
+    text-color: inherit;
+    vertical-align: 0.5;
+}

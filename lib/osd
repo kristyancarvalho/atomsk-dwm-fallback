@@ -1,0 +1,47 @@
+#!/usr/bin/env bash
+set -euo pipefail
+source "${HYPRISM_DWM_LIB:-/usr/lib/hyprism-dwm}/common.sh"
+
+show() {
+  local -a progress=()
+  [[ -n ${3:-} ]] && progress=(-h "int:value:$3")
+  notify-send -a hyprism-dwm -t 1500 -h string:x-dunst-stack-tag:osd "${progress[@]}" "$1" "$2"
+}
+
+act() {
+  if command -v hyprism-action >/dev/null 2>&1; then
+    hyprism-action "$1"
+  else
+    case $1 in
+      volume-up) wpctl set-volume -l 1.5 @DEFAULT_AUDIO_SINK@ 5%+ ;;
+      volume-down) wpctl set-volume -l 1.5 @DEFAULT_AUDIO_SINK@ 5%- ;;
+      volume-mute) wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle ;;
+      mic-mute) wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle ;;
+      brightness-up) brightnessctl -c backlight set 5%+ >/dev/null ;;
+      brightness-down) brightnessctl -c backlight set 5%- >/dev/null ;;
+    esac
+  fi
+}
+
+volume() {
+  local output value
+  output=$(wpctl get-volume "$1")
+  value=$(awk '{printf "%d", $2 * 100 + 0.5}' <<<"$output")
+  if [[ $output == *MUTED* ]]; then
+    show "$2" "mudo"
+  else
+    show "$2" "$value%" "$value"
+  fi
+}
+
+case "${1:?usage: osd volume|brightness ACTION}-${2:?usage: osd volume|brightness ACTION}" in
+  volume-up|volume-down|volume-mute) act "volume-$2"; volume @DEFAULT_AUDIO_SINK@ Volume ;;
+  volume-mic) act mic-mute; volume @DEFAULT_AUDIO_SOURCE@ Microfone ;;
+  brightness-up|brightness-down)
+    act "brightness-$2"
+    value=$(brightnessctl -c backlight -m | awk -F, 'NR == 1 {gsub("%", "", $4); print $4}')
+    show Brilho "$value%" "$value"
+    ;;
+  *) exit 2 ;;
+esac
+refresh_status

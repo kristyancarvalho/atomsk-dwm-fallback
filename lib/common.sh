@@ -1,0 +1,56 @@
+lib=${HYPRISM_DWM_LIB:-/usr/lib/hyprism-dwm}
+share=${HYPRISM_DWM_SHARE:-/usr/share/hyprism-dwm}
+cache=${HYPRISM_DWM_CACHE:-${XDG_CACHE_HOME:-$HOME/.cache}/hyprism-dwm}
+hypr_cache=${HYPRISM_CACHE_DIR:-${XDG_CACHE_HOME:-$HOME/.cache}/hyprism}
+hypr_config=${HYPRISM_CONFIG:-${XDG_CONFIG_HOME:-$HOME/.config}/hyprism/user.json}
+runtime=${XDG_RUNTIME_DIR:-$cache}
+display_id=${DISPLAY:-:0}
+pid_file="$runtime/hyprism-dwm-${display_id//[^0-9]/_}.pid"
+
+config_value() {
+  jq -r "$1 // empty" "$hypr_config" 2>/dev/null || true
+}
+
+config_path() {
+  local value
+  value=$(config_value "$1")
+  value=${value/#\~/$HOME}
+  printf '%s\n' "${value:-$2}"
+}
+
+theme_value() {
+  jq -r --arg key "$1" '.[$key] // empty' "$cache/theme.json" 2>/dev/null || true
+}
+
+current_wallpaper() {
+  local newest= image= source candidate
+  for source in "$hypr_cache/state/current-wallpaper" "$hypr_cache/theme/theme.json" "$cache/wallpaper"; do
+    [[ -s $source ]] || continue
+    [[ -z $newest || $source -nt $newest ]] || continue
+    if [[ $source == *.json ]]; then
+      candidate=$(jq -r '.wallpaper // empty' "$source" 2>/dev/null || true)
+    else
+      candidate=$(head -n1 "$source")
+    fi
+    [[ -f $candidate ]] || continue
+    newest=$source
+    image=$candidate
+  done
+  printf '%s\n' "$image"
+}
+
+signal_dwm() {
+  local pid caught
+  [[ -s $pid_file ]] || return 0
+  pid=$(<"$pid_file")
+  [[ $(cat "/proc/$pid/comm" 2>/dev/null || true) == hyprism-dwm ]] || return 0
+  if [[ $1 == USR1 ]]; then
+    caught=$(awk '/^SigCgt:/ {print $2}' "/proc/$pid/status")
+    ((16#${caught:-0} & 0x200)) || return 0
+  fi
+  kill "-$1" "$pid"
+}
+
+refresh_status() {
+  pkill -USR1 -u "$(id -u)" -f "^bash $lib/status\$" 2>/dev/null || true
+}

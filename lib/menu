@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+set -euo pipefail
+source "${HYPRISM_DWM_LIB:-/usr/lib/hyprism-dwm}/common.sh"
+
+theme="$cache/rofi.rasi"
+
+lock() {
+  local -a image=()
+  local color
+  color=$(theme_value background)
+  color=${color:-#091015}
+  [[ -s $cache/lock.png ]] && image=(-i "$cache/lock.png")
+  exec i3lock -n -e -f -c "${color#\#}" "${image[@]}"
+}
+
+power() {
+  local choice
+  choice=$(printf '%s\n' Bloquear Sair Suspender Reiniciar Desligar | rofi -dmenu -i -p Energia -theme "$theme") || return 0
+  case $choice in
+    Bloquear) loginctl lock-session ;;
+    Sair) signal_dwm TERM ;;
+    Suspender) systemctl suspend ;;
+    Reiniciar) systemctl reboot ;;
+    Desligar) systemctl poweroff ;;
+  esac
+}
+
+case ${1:?usage: menu NAME} in
+  launcher) exec rofi -show drun -theme "$theme" ;;
+  emoji) exec rofi -modi emoji -show emoji -theme "$theme" ;;
+  clipboard) CM_LAUNCHER=rofi exec clipmenu -i -p Clipboard -theme "$theme" ;;
+  network) exec kitty -e nmtui ;;
+  lock) lock ;;
+  power) power ;;
+  *) exit 2 ;;
+esac
