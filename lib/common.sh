@@ -39,6 +39,16 @@ current_wallpaper() {
   printf '%s\n' "$image"
 }
 
+preferred_screen() {
+  awk '
+    NR == FNR { if ($2 == "connected") connected[$1] = 1; next }
+    FNR == 1 { next }
+    $NF ~ /^(eDP|LVDS|DSI)/ { internal = $1 + 1; next }
+    connected[$NF] { external = $1 + 1; exit }
+    END { print external ? external : internal + 0 }
+  ' <(xrandr --current 2>/dev/null) <(xrandr --listactivemonitors 2>/dev/null)
+}
+
 signal_dwm() {
   local pid caught
   [[ -s $pid_file ]] || return 0

@@ -34,7 +34,7 @@ The screen never blanks or powers off on its own. Notifications appear on the mo
 
 ## Lock screen
 
-The dwm lock screen shows a clock, the date and an unlock ring on every monitor, using the wallpaper palette over a blurred copy of the wallpaper. It uses its own cached image and leaves the Hyprland lock screen untouched. If only the plain `i3lock` is available, the session still locks, showing the image without the clock and the themed ring.
+The dwm lock screen shows a clock, the date and an unlock ring over a blurred copy of the wallpaper, using the wallpaper palette. The background covers every monitor. The clock and the ring appear on the external monitor, or on the built-in one when no external monitor is connected. It uses its own cached image and leaves the Hyprland lock screen untouched. If only the plain `i3lock` is available, the session still locks, showing the image without the clock and the themed ring.
 
 ## Keys
 

@@ -1,6 +1,6 @@
 pkgname=hyprism-dwm
 pkgver=0.1.0
-pkgrel=3
+pkgrel=4
 pkgdesc="dwm X11 fallback session that follows the Hyprism wallpaper"
 url="https://github.com/kristyancarvalho/hyprism-dwm"
 arch=('x86_64')
