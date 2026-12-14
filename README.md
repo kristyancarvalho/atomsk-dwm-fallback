@@ -5,9 +5,12 @@ A dwm 6.8 X11 fallback session for a [Hyprism](https://github.com/kristyancarval
 ## Install
 
 ```bash
+paru -S i3lock-color
 makepkg -sf
 sudo pacman -U hyprism-dwm-*.pkg.tar.zst
 ```
+
+`i3lock-color` comes from the AUR and replaces the `i3lock` package. Install it first, since `makepkg` cannot resolve AUR dependencies.
 
 Pick **dwm (fallback)** in the SDDM session menu. SDDM remembers the last session, so select Hyprland again when going back.
 
@@ -24,6 +27,10 @@ Remove with `sudo pacman -R hyprism-dwm`.
 The palette is always extracted from the wallpaper with Hyprism's own extraction functions, even when Hyprism is using a fixed preset. The preset is left untouched. Light and dark mode follow Hyprism. Without Hyprism or Matugen the session starts with a static palette.
 
 `lib/watch` reapplies the wallpaper, Xresources and dunst colors whenever Hyprism changes them, and signals dwm without restarting it.
+
+## Lock screen
+
+The dwm lock screen shows a clock, the date and an unlock ring on every monitor, using the wallpaper palette over a blurred copy of the wallpaper. It uses its own cached image and leaves the Hyprland lock screen untouched. If only the plain `i3lock` is available, the session still locks, showing the image without the clock and the themed ring.
 
 ## Keys
 
