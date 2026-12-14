@@ -30,7 +30,7 @@ The palette is always extracted from the wallpaper with Hyprism's own extraction
 
 ## Display and notifications
 
-The screen never blanks or powers off on its own.
+The screen never blanks or powers off on its own. Notifications appear on the monitor under the pointer.
 
 ## Lock screen
 
