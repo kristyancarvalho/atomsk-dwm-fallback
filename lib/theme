@@ -95,6 +95,7 @@ def render_rofi(theme):
         "fg": theme["foreground"],
         "accent": theme["accent"],
         "border": theme["inactiveBorder"],
+        "muted": theme["mutedForeground"],
     }
     block = "".join(f"    {name}: {value};\n" for name, value in colors.items())
     return "* {\n" + block + "}\n\n" + (SHARE / "rofi.rasi").read_text(encoding="utf-8")
