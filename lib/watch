@@ -51,10 +51,11 @@ for directory in "$hypr_cache/state" "$hypr_cache/theme"; do
   [[ -d $directory ]] && directories+=("$directory")
 done
 
+watcher=
+trap '[[ -z $watcher ]] || kill "$watcher" 2>/dev/null' EXIT
+trap 'exit 0' TERM INT HUP
 exec 3< <(exec inotifywait -m -q -e close_write -e moved_to --format '%w%f' "${directories[@]}")
 watcher=$!
-trap 'kill "$watcher" 2>/dev/null' EXIT
-trap 'exit 0' TERM INT HUP
 
 apply
 
