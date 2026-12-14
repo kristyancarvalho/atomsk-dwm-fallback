@@ -78,7 +78,7 @@ if [[ $nested != 1 ]]; then
   touchpads
   xset s off -dpms
   start dunst -conf "$cache/dunstrc"
-  start /usr/lib/polkit-kde-authentication-agent-1
+  start env -u QT_STYLE_OVERRIDE /usr/lib/polkit-kde-authentication-agent-1
   start clipmenud
   start xss-lock -l -- hyprism-dwm-ctl lock
 fi
