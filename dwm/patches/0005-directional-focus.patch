@@ -1,0 +1,279 @@
+diff --git a/dwm.c b/dwm.c
+index 5eeb8d8..8aad2e5 100644
+--- a/dwm.c
++++ b/dwm.c
+@@ -188,7 +188,16 @@ static void loadxrdb(void);
+ static void reloadtheme(void);
+ static void maprequest(XEvent *e);
+ static void monocle(Monitor *m);
+-static void movestack(const Arg *arg);
++static void focusclient(Client *c);
++static void focusdir(const Arg *arg);
++static void movedir(const Arg *arg);
++static Client *neighbor(Client *from, Monitor *m, int dir, int tiled);
++static Monitor *neighbormon(Monitor *from, int dir);
++static Client *entryclient(Monitor *m, int dir);
++static void movefloating(Client *c, int dir);
++static void swapclients(Client *a, Client *b);
++static void warp(int x, int y);
++static int overlaps(int start, int size, int otherstart, int othersize);
+ static void togglelayout(const Arg *arg);
+ static void viewadj(const Arg *arg);
+ static void motionnotify(XEvent *e);
+@@ -273,6 +282,7 @@ static void (*handler[LASTEvent]) (XEvent *) = {
+ };
+ static Atom wmatom[WMLast], netatom[NetLast];
+ static int running = 1;
++enum { DirLeft, DirRight, DirUp, DirDown };
+ static volatile sig_atomic_t reloadthemeflag = 0;
+ static volatile sig_atomic_t restartwm = 0;
+ static Cur *cursor[CurLast];
+@@ -1268,46 +1278,216 @@ motionnotify(XEvent *e)
+ 	mon = m;
+ }
+ 
++int
++overlaps(int start, int size, int otherstart, int othersize)
++{
++	return start < otherstart + othersize && otherstart < start + size;
++}
++
++static int
++distance(int x, int y, int w, int h, int ox, int oy, int ow, int oh, int dir)
++{
++	int horizontal = dir == DirLeft || dir == DirRight;
++	int delta = horizontal ? (ox + ow / 2) - (x + w / 2) : (oy + oh / 2) - (y + h / 2);
++
++	if (dir == DirLeft || dir == DirUp)
++		delta = -delta;
++	if (delta <= 0)
++		return -1;
++	if (horizontal ? !overlaps(y, h, oy, oh) : !overlaps(x, w, ox, ow))
++		return -1;
++	return delta;
++}
++
++Client *
++neighbor(Client *from, Monitor *m, int dir, int tiled)
++{
++	Client *c, *best = NULL;
++	int d, shortest = 0;
++
++	for (c = m->stack; c; c = c->snext) {
++		if (c == from || !ISVISIBLE(c) || (tiled && c->isfloating))
++			continue;
++		d = distance(from->x, from->y, WIDTH(from), HEIGHT(from),
++			c->x, c->y, WIDTH(c), HEIGHT(c), dir);
++		if (d >= 0 && (!best || d < shortest)) {
++			best = c;
++			shortest = d;
++		}
++	}
++	return best;
++}
++
++Monitor *
++neighbormon(Monitor *from, int dir)
++{
++	Monitor *m, *best = NULL;
++	int d, shortest = 0;
++
++	for (m = mons; m; m = m->next) {
++		if (m == from)
++			continue;
++		d = distance(from->mx, from->my, from->mw, from->mh, m->mx, m->my, m->mw, m->mh, dir);
++		if (d >= 0 && (!best || d < shortest)) {
++			best = m;
++			shortest = d;
++		}
++	}
++	return best;
++}
++
++Client *
++entryclient(Monitor *m, int dir)
++{
++	Client *c, *best = NULL;
++	int edge, nearest = 0;
++
++	if (m->lt[m->sellt]->arrange == monocle || (m->sel && m->sel->isfullscreen))
++		return m->sel;
++	for (c = m->stack; c; c = c->snext) {
++		if (!ISVISIBLE(c))
++			continue;
++		edge = dir == DirLeft ? -(c->x + WIDTH(c))
++			: dir == DirRight ? c->x
++			: dir == DirUp ? -(c->y + HEIGHT(c))
++			: c->y;
++		if (!best || edge < nearest) {
++			best = c;
++			nearest = edge;
++		}
++	}
++	return best;
++}
++
+ void
+-movestack(const Arg *arg)
++warp(int x, int y)
+ {
+-	Client *c = NULL, *p = NULL, *pc = NULL, *i;
++	XEvent ev;
++
++	XWarpPointer(dpy, None, root, 0, 0, 0, 0, x, y);
++	XSync(dpy, False);
++	while (XCheckMaskEvent(dpy, EnterWindowMask, &ev));
++}
++
++void
++focusclient(Client *c)
++{
++	if (c->mon != selmon) {
++		unfocus(selmon->sel, 0);
++		selmon = c->mon;
++	}
++	focus(c);
++	restack(selmon);
++	warp(c->x + WIDTH(c) / 2, c->y + HEIGHT(c) / 2);
++}
+ 
+-	if (!selmon->sel || selmon->sel->isfloating)
++void
++focusdir(const Arg *arg)
++{
++	Client *c = NULL, *sel = selmon->sel;
++	Monitor *m;
++	int locked = sel && sel->isfullscreen && lockfullscreen;
++	const Arg step = { .i = arg->i == DirUp ? -1 : +1 };
++
++	if (sel && !locked) {
++		if (selmon->lt[selmon->sellt]->arrange != monocle) {
++			c = neighbor(sel, selmon, arg->i, 0);
++		} else if (arg->i == DirUp || arg->i == DirDown) {
++			focusstack(&step);
++			if (selmon->sel)
++				focusclient(selmon->sel);
++			return;
++		}
++	}
++	if (c) {
++		focusclient(c);
+ 		return;
+-	if (arg->i > 0) {
+-		for (c = selmon->sel->next; c && (!ISVISIBLE(c) || c->isfloating); c = c->next);
+-		if (!c)
+-			for (c = selmon->clients; c && (!ISVISIBLE(c) || c->isfloating); c = c->next);
++	}
++	if (!(m = neighbormon(selmon, arg->i)))
++		return;
++	if ((c = entryclient(m, arg->i))) {
++		focusclient(c);
++		return;
++	}
++	unfocus(selmon->sel, 0);
++	selmon = m;
++	focus(NULL);
++	warp(m->wx + m->ww / 2, m->wy + m->wh / 2);
++}
++
++void
++swapclients(Client *a, Client *b)
++{
++	Client **pa, **pb, *next;
++
++	for (pa = &a->mon->clients; *pa != a; pa = &(*pa)->next);
++	for (pb = &b->mon->clients; *pb != b; pb = &(*pb)->next);
++	if (a->next == b) {
++		*pa = b;
++		a->next = b->next;
++		b->next = a;
++	} else if (b->next == a) {
++		*pb = a;
++		b->next = a->next;
++		a->next = b;
+ 	} else {
+-		for (i = selmon->clients; i != selmon->sel; i = i->next)
+-			if (ISVISIBLE(i) && !i->isfloating)
+-				c = i;
+-		if (!c)
+-			for (; i; i = i->next)
+-				if (ISVISIBLE(i) && !i->isfloating)
+-					c = i;
++		*pa = b;
++		*pb = a;
++		next = a->next;
++		a->next = b->next;
++		b->next = next;
+ 	}
+-	if (!c || c == selmon->sel)
++}
++
++void
++movefloating(Client *c, int dir)
++{
++	Monitor *from = c->mon, *m;
++	int x = c->x, y = c->y;
++
++	if (dir == DirLeft)
++		x = from->wx;
++	else if (dir == DirRight)
++		x = from->wx + from->ww - WIDTH(c);
++	else if (dir == DirUp)
++		y = from->wy;
++	else
++		y = from->wy + from->wh - HEIGHT(c);
++	if (x != c->x || y != c->y) {
++		resize(c, x, y, c->w, c->h, 0);
++		focusclient(c);
+ 		return;
+-	for (i = selmon->clients; i && (!p || !pc); i = i->next) {
+-		if (i->next == selmon->sel)
+-			p = i;
+-		if (i->next == c)
+-			pc = i;
+ 	}
+-	i = selmon->sel->next == c ? selmon->sel : selmon->sel->next;
+-	selmon->sel->next = c->next == selmon->sel ? c : c->next;
+-	c->next = i;
+-	if (p && p != c)
+-		p->next = c;
+-	if (pc && pc != selmon->sel)
+-		pc->next = selmon->sel;
+-	if (selmon->sel == selmon->clients)
+-		selmon->clients = c;
+-	else if (c == selmon->clients)
+-		selmon->clients = selmon->sel;
+-	arrange(selmon);
++	if (!(m = neighbormon(from, dir)))
++		return;
++	c->x = m->wx + MAX(0, MIN(c->x - from->wx, m->ww - WIDTH(c)));
++	c->y = m->wy + MAX(0, MIN(c->y - from->wy, m->wh - HEIGHT(c)));
++	sendmon(c, m);
++	focusclient(c);
++}
++
++void
++movedir(const Arg *arg)
++{
++	Client *c, *sel = selmon->sel;
++	Monitor *m;
++
++	if (!sel || sel->isfullscreen)
++		return;
++	if (sel->isfloating || !selmon->lt[selmon->sellt]->arrange) {
++		movefloating(sel, arg->i);
++		return;
++	}
++	if (selmon->lt[selmon->sellt]->arrange != monocle && (c = neighbor(sel, selmon, arg->i, 1))) {
++		swapclients(sel, c);
++		arrange(selmon);
++		focusclient(sel);
++		return;
++	}
++	if (!(m = neighbormon(selmon, arg->i)))
++		return;
++	sendmon(sel, m);
++	focusclient(sel);
+ }
+ 
+ void
