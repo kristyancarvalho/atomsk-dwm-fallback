@@ -48,8 +48,9 @@ The dwm lock screen shows a clock, the date and an unlock ring over a blurred co
 | `Super+W` / `V` / `F` | Close, float, toggle bar |
 | `Super+1..0` / `Super+Shift+1..0` | View or move to tag |
 | `Super+S` / `Super+Shift+U` | Toggle or move to the scratch tag |
-| `Super+Arrows` / `Super+Tab` | Focus |
-| `Super+Ctrl+Arrows` | Move window in the stack |
+| `Super+Arrows` | Focus the window in that direction, on any monitor, and move the pointer to it |
+| `Super+Tab` | Cycle focus |
+| `Super+Ctrl+Arrows` | Move the window in that direction, on any monitor |
 | `Super+Shift+Return`, `Super+I` / `D` | Promote to master, more or fewer masters |
 | `Super+,` / `.` (add `Shift` to move) | Other monitor |
 | `Super+Alt+Left/Right`, `Super+-` / `=` | Master width |
