@@ -38,7 +38,7 @@ static const Layout layouts[] = { { "[]=", tile }, { "><>", NULL }, { "[M]", mon
 
 #define MODKEY Mod4Mask
 #define CMD(...) { .v = (const char*[]){ __VA_ARGS__, NULL } }
-#define CTL(...) CMD("hyprism-dwm-ctl", __VA_ARGS__)
+#define CTL(...) CMD("atomsk-dwm-ctl", __VA_ARGS__)
 #define WEBAPP(URL) CMD("chromium", "--app=" URL)
 #define TAGKEYS(KEY,TAG) \
 	{ MODKEY, KEY, view, {.ui = 1 << TAG} }, \
@@ -47,7 +47,7 @@ static const Layout layouts[] = { { "[]=", tile }, { "><>", NULL }, { "[M]", mon
 	{ MODKEY|ControlMask|ShiftMask, KEY, toggletag, {.ui = 1 << TAG} },
 
 static char dmenumon[2] = "0";
-static const char *dmenucmd[] = { "hyprism-dwm-ctl", "launcher", NULL };
+static const char *dmenucmd[] = { "atomsk-dwm-ctl", "launcher", NULL };
 
 static const Key keys[] = {
 	{ MODKEY, XK_Return, spawn, CMD("kitty") },

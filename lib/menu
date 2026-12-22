@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
-source "${HYPRISM_DWM_LIB:-/usr/lib/hyprism-dwm}/common.sh"
+source "${ATOMSK_DWM_LIB:-/usr/lib/atomsk-dwm}/common.sh"
 
 theme="$cache/rofi.rasi"
 

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
-source "${HYPRISM_DWM_LIB:-/usr/lib/hyprism-dwm}/common.sh"
+source "${ATOMSK_DWM_LIB:-/usr/lib/atomsk-dwm}/common.sh"
 
 directory=$(config_path '.paths.wallpapers' "$HOME/Imagens/Wallpapers")
 
@@ -9,8 +9,10 @@ list() {
 }
 
 apply() {
-  if command -v hyprism-wallpaper >/dev/null 2>&1; then
-    hyprism-wallpaper set "$1" || notify-send -u critical "Wallpaper" "O Hyprism não conseguiu aplicar $(basename "$1")"
+  local tool
+  tool=$(command -v atomsk-wallpaper || command -v hyprism-wallpaper || true)
+  if [[ -n $tool ]]; then
+    "$tool" set "$1" || notify-send -u critical "Wallpaper" "O Atomsk Shell não conseguiu aplicar $(basename "$1")"
   else
     mkdir -p "$cache"
     printf '%s\n' "$1" >"$cache/wallpaper"

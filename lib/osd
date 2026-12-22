@@ -1,16 +1,18 @@
 #!/usr/bin/env bash
 set -euo pipefail
-source "${HYPRISM_DWM_LIB:-/usr/lib/hyprism-dwm}/common.sh"
+source "${ATOMSK_DWM_LIB:-/usr/lib/atomsk-dwm}/common.sh"
 
 show() {
   local -a progress=()
   [[ -n ${3:-} ]] && progress=(-h "int:value:$3")
-  notify-send -a hyprism-dwm -t 1500 -h string:x-dunst-stack-tag:osd "${progress[@]}" "$1" "$2"
+  notify-send -a atomsk-dwm -t 1500 -h string:x-dunst-stack-tag:osd "${progress[@]}" "$1" "$2"
 }
 
 act() {
-  if command -v hyprism-action >/dev/null 2>&1; then
-    hyprism-action "$1"
+  local tool
+  tool=$(command -v atomsk-action || command -v hyprism-action || true)
+  if [[ -n $tool ]]; then
+    "$tool" "$1"
   else
     case $1 in
       volume-up) wpctl set-volume -l 1.5 @DEFAULT_AUDIO_SINK@ 5%+ ;;

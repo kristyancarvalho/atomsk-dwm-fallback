@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+export ATOMSK_DWM_LIB="${ATOMSK_DWM_LIB:-/usr/lib/atomsk-dwm}"
+command=${1:?usage: atomsk-dwm-ctl COMMAND [ARGS]}
+shift
+
+case $command in
+  theme|status|wallpaper) exec "$ATOMSK_DWM_LIB/$command" "$@" ;;
+  launcher|power|clipboard|network|emoji|lock) exec "$ATOMSK_DWM_LIB/menu" "$command" ;;
+  volume|brightness) exec "$ATOMSK_DWM_LIB/osd" "$command" "$@" ;;
+  shot|color|night) exec "$ATOMSK_DWM_LIB/tools" "$command" "$@" ;;
+  reload) exec "$ATOMSK_DWM_LIB/watch" --once ;;
+  *) printf 'Unknown command: %s\n' "$command" >&2; exit 2 ;;
+esac

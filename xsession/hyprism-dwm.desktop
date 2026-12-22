@@ -1,7 +1,0 @@
-[Desktop Entry]
-Name=dwm (fallback)
-Comment=dwm X11 fallback session for Hyprism
-Exec=/usr/bin/hyprism-dwm-session
-TryExec=/usr/bin/hyprism-dwm
-Type=XSession
-DesktopNames=dwm
