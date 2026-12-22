@@ -1,8 +1,10 @@
-pkgname=hyprism-dwm
+pkgname=atomsk-dwm
 pkgver=0.1.0
-pkgrel=6
-pkgdesc="dwm X11 fallback session that follows the Hyprism wallpaper"
-url="https://github.com/kristyancarvalho/hyprism-dwm"
+pkgrel=1
+pkgdesc="dwm X11 fallback session that follows the Atomsk Shell wallpaper"
+url="https://github.com/kristyancarvalho/atomsk-dwm-fallback"
+conflicts=('hyprism-dwm')
+replaces=('hyprism-dwm')
 arch=('x86_64')
 license=('MIT')
 depends=(
@@ -31,11 +33,11 @@ build() {
 }
 
 package() {
-  install -Dm755 "$srcdir/dwm-6.8/dwm" "$pkgdir/usr/bin/hyprism-dwm"
+  install -Dm755 "$srcdir/dwm-6.8/dwm" "$pkgdir/usr/bin/atomsk-dwm"
   install -Dm755 -t "$pkgdir/usr/bin" "$startdir"/bin/*
-  install -Dm755 -t "$pkgdir/usr/lib/hyprism-dwm" "$startdir"/lib/*
-  install -Dm644 -t "$pkgdir/usr/share/hyprism-dwm" "$startdir"/share/*
-  install -Dm644 "$startdir/xsession/hyprism-dwm.desktop" "$pkgdir/usr/share/xsessions/hyprism-dwm.desktop"
+  install -Dm755 -t "$pkgdir/usr/lib/atomsk-dwm" "$startdir"/lib/*
+  install -Dm644 -t "$pkgdir/usr/share/atomsk-dwm" "$startdir"/share/*
+  install -Dm644 "$startdir/xsession/atomsk-dwm.desktop" "$pkgdir/usr/share/xsessions/atomsk-dwm.desktop"
   install -Dm644 "$startdir/LICENSE" "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
   install -Dm644 "$srcdir/dwm-6.8/LICENSE" "$pkgdir/usr/share/licenses/$pkgname/LICENSE.dwm"
 }

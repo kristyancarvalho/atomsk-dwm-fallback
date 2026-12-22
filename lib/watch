@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 set -uo pipefail
-source "${HYPRISM_DWM_LIB:-/usr/lib/hyprism-dwm}/common.sh"
+source "${ATOMSK_DWM_LIB:-/usr/lib/atomsk-dwm}/common.sh"
 
 lock_image() {
   local image=$1 size candidate tint
@@ -32,7 +32,7 @@ apply() {
   xrdb -merge "$cache/colors.Xresources"
   signal_dwm USR1
   refresh_status
-  [[ ${HYPRISM_DWM_NESTED:-0} == 1 ]] || dunstctl reload "$cache/dunstrc" >/dev/null 2>&1 || true
+  [[ ${ATOMSK_DWM_NESTED:-0} == 1 ]] || dunstctl reload "$cache/dunstrc" >/dev/null 2>&1 || true
   if [[ -n $image ]]; then
     lock_image "$image" 9>&- &
   else

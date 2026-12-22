@@ -1,16 +1,16 @@
 #!/usr/bin/env bash
 set -uo pipefail
 
-export HYPRISM_DWM_LIB="${HYPRISM_DWM_LIB:-/usr/lib/hyprism-dwm}"
-source "$HYPRISM_DWM_LIB/common.sh"
+export ATOMSK_DWM_LIB="${ATOMSK_DWM_LIB:-/usr/lib/atomsk-dwm}"
+source "$ATOMSK_DWM_LIB/common.sh"
 
 unset WAYLAND_DISPLAY HYPRLAND_INSTANCE_SIGNATURE
 export XDG_CURRENT_DESKTOP=dwm XDG_SESSION_DESKTOP=dwm XDG_SESSION_TYPE=x11
 export QT_QPA_PLATFORMTHEME=qt6ct QT_STYLE_OVERRIDE=kvantum TERMINAL=kitty
 export PATH="$HOME/.local/bin:$PATH"
 
-nested=${HYPRISM_DWM_NESTED:-0}
-window_manager=${HYPRISM_DWM_BIN:-hyprism-dwm}
+nested=${ATOMSK_DWM_NESTED:-0}
+window_manager=${ATOMSK_DWM_BIN:-atomsk-dwm}
 children=()
 
 mkdir -p "$cache"
@@ -80,7 +80,7 @@ if [[ $nested != 1 ]]; then
   start dunst -conf "$cache/dunstrc"
   start env -u QT_STYLE_OVERRIDE /usr/lib/polkit-kde-authentication-agent-1
   start clipmenud
-  start xss-lock -l -- hyprism-dwm-ctl lock
+  start xss-lock -l -- atomsk-dwm-ctl lock
 fi
 
 start picom --config "$share/picom.conf"

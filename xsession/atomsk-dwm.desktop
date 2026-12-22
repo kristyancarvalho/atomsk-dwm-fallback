@@ -1,0 +1,7 @@
+[Desktop Entry]
+Name=dwm (fallback)
+Comment=dwm X11 fallback session for Atomsk Shell
+Exec=/usr/bin/atomsk-dwm-session
+TryExec=/usr/bin/atomsk-dwm
+Type=XSession
+DesktopNames=dwm

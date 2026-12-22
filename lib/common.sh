@@ -1,11 +1,11 @@
-lib=${HYPRISM_DWM_LIB:-/usr/lib/hyprism-dwm}
-share=${HYPRISM_DWM_SHARE:-/usr/share/hyprism-dwm}
-cache=${HYPRISM_DWM_CACHE:-${XDG_CACHE_HOME:-$HOME/.cache}/hyprism-dwm}
-hypr_cache=${HYPRISM_CACHE_DIR:-${XDG_CACHE_HOME:-$HOME/.cache}/hyprism}
-hypr_config=${HYPRISM_CONFIG:-${XDG_CONFIG_HOME:-$HOME/.config}/hyprism/user.json}
+lib=${ATOMSK_DWM_LIB:-/usr/lib/atomsk-dwm}
+share=${ATOMSK_DWM_SHARE:-/usr/share/atomsk-dwm}
+cache=${ATOMSK_DWM_CACHE:-${XDG_CACHE_HOME:-$HOME/.cache}/atomsk-dwm}
+hypr_cache=${ATOMSK_CACHE_DIR:-${HYPRISM_CACHE_DIR:-${XDG_CACHE_HOME:-$HOME/.cache}/atomsk}}
+hypr_config=${ATOMSK_CONFIG:-${HYPRISM_CONFIG:-${XDG_CONFIG_HOME:-$HOME/.config}/atomsk/user.json}}
 runtime=${XDG_RUNTIME_DIR:-$cache}
 display_id=${DISPLAY:-:0}
-pid_file="$runtime/hyprism-dwm-${display_id//[^0-9]/_}.pid"
+pid_file="$runtime/atomsk-dwm-${display_id//[^0-9]/_}.pid"
 
 config_value() {
   jq -r "$1 // empty" "$hypr_config" 2>/dev/null || true
@@ -53,7 +53,7 @@ signal_dwm() {
   local pid caught
   [[ -s $pid_file ]] || return 0
   pid=$(<"$pid_file")
-  [[ $(cat "/proc/$pid/comm" 2>/dev/null || true) == hyprism-dwm ]] || return 0
+  [[ $(cat "/proc/$pid/comm" 2>/dev/null || true) == atomsk-dwm ]] || return 0
   if [[ $1 == USR1 ]]; then
     caught=$(awk '/^SigCgt:/ {print $2}' "/proc/$pid/status")
     ((16#${caught:-0} & 0x200)) || return 0

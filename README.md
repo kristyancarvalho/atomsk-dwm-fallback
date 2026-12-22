@@ -1,32 +1,32 @@
-# hyprism-dwm
+# atomsk-dwm
 
-A dwm 6.8 X11 fallback session for a [Hyprism](https://github.com/kristyancarvalho/hyprism) desktop. It installs as one pacman package, adds one SDDM session and follows the current wallpaper live.
+A dwm 6.8 X11 fallback session for an [Atomsk Shell](https://github.com/kristyancarvalho/atomsk) desktop. It installs as one pacman package, adds one SDDM session and follows the current wallpaper live.
 
 ## Install
 
 ```bash
 paru -S i3lock-color
 makepkg -sf
-sudo pacman -U hyprism-dwm-*.pkg.tar.zst
+sudo pacman -U atomsk-dwm-*.pkg.tar.zst
 ```
 
 `i3lock-color` comes from the AUR and replaces the `i3lock` package. Install it first, since `makepkg` cannot resolve AUR dependencies.
 
 Pick **dwm (fallback)** in the SDDM session menu. SDDM remembers the last session, so select Hyprland again when going back.
 
-Remove with `sudo pacman -R hyprism-dwm`.
+Remove with `sudo pacman -R atomsk-dwm`. The package replaces `hyprism-dwm`, so installing it removes the old one and its `hyprism-dwm` session entry.
 
 ## Isolation
 
-- Nothing is written to `~/.config`, to the Hyprism tree or to SDDM configuration.
-- Session state lives in `~/.cache/hyprism-dwm/`. The log is `session.log` there.
-- The wallpaper is shared: the picker calls `hyprism-wallpaper`, so both sessions show the same image.
+- Nothing is written to `~/.config`, to the Atomsk Shell tree or to SDDM configuration.
+- Session state lives in `~/.cache/atomsk-dwm/`. The log is `session.log` there.
+- The wallpaper is shared: the picker calls `atomsk-wallpaper`, so both sessions show the same image.
 
 ## Colors
 
-The palette is always extracted from the wallpaper with Hyprism's own extraction functions, even when Hyprism is using a fixed preset. The preset is left untouched. Light and dark mode follow Hyprism. Without Hyprism or Matugen the session starts with a static palette.
+The palette is always extracted from the wallpaper with Atomsk Shell's own extraction functions, even when Atomsk Shell is using a fixed preset. The preset is left untouched. Light and dark mode follow Atomsk Shell. Without Atomsk Shell or Matugen the session starts with a static palette.
 
-`lib/watch` reapplies the wallpaper, Xresources and dunst colors whenever Hyprism changes them, and signals dwm without restarting it.
+`lib/watch` reapplies the wallpaper, Xresources and dunst colors whenever Atomsk Shell changes them, and signals dwm without restarting it.
 
 ## Display and notifications
 

@@ -11,8 +11,8 @@ sys.dont_write_bytecode = True
 
 HOME = pathlib.Path.home()
 XDG_CACHE = pathlib.Path(os.environ.get("XDG_CACHE_HOME") or HOME / ".cache")
-CACHE = pathlib.Path(os.environ.get("HYPRISM_DWM_CACHE") or XDG_CACHE / "hyprism-dwm")
-SHARE = pathlib.Path(os.environ.get("HYPRISM_DWM_SHARE") or "/usr/share/hyprism-dwm")
+CACHE = pathlib.Path(os.environ.get("ATOMSK_DWM_CACHE") or XDG_CACHE / "atomsk-dwm")
+SHARE = pathlib.Path(os.environ.get("ATOMSK_DWM_SHARE") or "/usr/share/atomsk-dwm")
 FALLBACK = {
     "background": "#091015",
     "foreground": "#e0e8ee",
@@ -42,31 +42,31 @@ XRESOURCES = {
 }
 
 
-def hyprism_roots():
-    explicit = os.environ.get("HYPRISM_ROOT")
+def atomsk_roots():
+    explicit = os.environ.get("ATOMSK_ROOT") or os.environ.get("HYPRISM_ROOT")
     if explicit:
         return [pathlib.Path(explicit)]
-    return [HOME / ".local/share/hyprism", pathlib.Path("/usr/share/hyprism")]
+    return [HOME / ".local/share/atomsk", pathlib.Path("/usr/share/atomsk")]
 
 
-def load_hyprism():
-    for root in hyprism_roots():
+def load_atomsk():
+    for root in atomsk_roots():
         script = root / "scripts/theme/generate-theme.py"
         if not script.is_file():
             continue
-        specification = importlib.util.spec_from_file_location("hyprism_generate_theme", script)
+        specification = importlib.util.spec_from_file_location("atomsk_generate_theme", script)
         module = importlib.util.module_from_spec(specification)
         specification.loader.exec_module(module)
         return module
-    raise FileNotFoundError("Hyprism theme generator not found")
+    raise FileNotFoundError("Atomsk Shell theme generator not found")
 
 
 def extract(image):
-    hyprism = load_hyprism()
-    mode, temperature, _ = hyprism.appearance_settings()
-    raw, _ = hyprism.matugen_palette(image, mode)
-    raw = hyprism.warm_light_palette(raw, temperature if mode == "light" else 0)
-    return hyprism.theme_from(raw, image, mode)
+    atomsk = load_atomsk()
+    mode, temperature, _ = atomsk.appearance_settings()
+    raw, _ = atomsk.matugen_palette(image, mode)
+    raw = atomsk.warm_light_palette(raw, temperature if mode == "light" else 0)
+    return atomsk.theme_from(raw, image, mode)
 
 
 def saved():
@@ -114,7 +114,7 @@ def main():
         try:
             theme = extract(image)
         except Exception as error:
-            print(f"hyprism-dwm theme: extraction failed, keeping previous palette ({error})", file=sys.stderr)
+            print(f"atomsk-dwm theme: extraction failed, keeping previous palette ({error})", file=sys.stderr)
     theme = theme or saved()
     write("theme.json", json.dumps(theme, indent=2) + "\n")
     write("colors.Xresources", render_xresources(theme))
